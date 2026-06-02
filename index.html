@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>El Mundial de la Inocuidad - Provencesa 2026</title>
+    <!-- Tailwind CSS para diseño fluido y ultra-moderno -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800;900&display=swap');
+        
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: radial-gradient(circle at center, #14532d 0%, #052e16 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Líneas tácticas de cancha de fútbol en el fondo */
+        .soccer-pitch-lines {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            border: 4px solid rgba(255, 255, 255, 0.04);
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        .center-circle {
+            position: absolute;
+            top: 50%; left: 50%;
+            width: 300px; height: 300px;
+            border: 4px solid rgba(255, 255, 255, 0.04);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+        }
+
+        /* Tarjeta de trivia con aspecto premium y efecto hover */
+        .tarjeta-balon {
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.3);
+        }
+        
+        .tarjeta-balon:hover:not(.cursor-not-allowed) {
+            transform: translateY(-6px) scale(1.03);
+            box-shadow: 0 15px 30px rgba(34, 197, 94, 0.4);
+            border-color: #22c55e;
+        }
+
+        /* Marcador digital estilo estadio */
+        .marcador-estadio {
+            background-color: #020617;
+            border: 4px solid #1e293b;
+            box-shadow: inset 0 0 20px rgba(34, 197, 94, 0.15), 0 10px 25px rgba(0,0,0,0.5);
+        }
+
+        .tarjeta-amarilla-badge {
+            background-color: #eab308;
+            color: #000;
+            font-weight: 900;
+            padding: 2px 8px;
+            border-radius: 6px;
+            animation: cardPop 0.3s ease-out;
+        }
+
+        .tarjeta-roja-badge {
+            background-color: #ef4444;
+            color: #fff;
+            font-weight: 900;
+            padding: 2px 8px;
+            border-radius: 6px;
+            animation: cardPop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.5);
+        }
+
+        @keyframes cardPop {
+            0% { transform: scale(0) rotate(-10deg); }
+            70% { transform: scale(1.3) rotate(10deg); }
+            100% { transform: scale(1) rotate(0); }
+        }
+
+        /* Animación para modales de árbitros */
+        .modal-arbitro-anim {
+            animation: modalSlideUp 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.2);
+        }
+
+        @keyframes modalSlideUp {
+            0% { transform: translateY(100px) scale(0.9); opacity: 0; }
+            100% { transform: translateY(0) scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body class="text-white relative select-none">
+
+    <div class="soccer-pitch-lines">
+        <div class="center-circle"></div>
+    </div>
+    
+    <!-- Canvas de Confetti Offline para la premiación -->
+    <canvas id="canvas-confetti" class="fixed top-0 left-0 w-full h-full pointer-events-none z-50"></canvas>
+
+    <!-- PANTALLA 1: CONVOCATORIA (CONFIGURACIÓN) -->
+    <div id="pantalla-config" class="relative z-10 min-h-screen flex flex-col justify-center items-center p-4">
+        <div class="bg-slate-900/95 border-4 border-green-500 rounded-3xl p-8 max-w-3xl w-full shadow-2xl text-center">
+            
+            <div class="flex justify-center mb-4">
+                <div class="w-24 h-24 bg-green-500/20 border-4 border-green-400 rounded-full flex items-center justify-center text-5xl shadow-lg animate-bounce">
+                    ⚽
+                </div>
+            </div>
+
+            <h1 class="text-4xl md:text-5xl font-black tracking-tight mb-2 text-transparent bg-clip-text bg-gradient-to-r from-green-400 to-emerald-500">
+                EL MUNDIAL DE LA INOCUIDAD
+            </h1>
+            <p class="text-xl font-bold uppercase text-yellow-400 tracking-wider mb-6">
+                PROVENCESA 2026
+            </p>
+
+            <div class="bg-green-950/50 border border-green-700/50 p-4 rounded-xl mb-6 text-center">
+                <p class="text-xs text-green-300 uppercase font-black tracking-widest mb-1">Campaña Oficial Lunes 8 de Junio</p>
+                <p class="text-base text-white italic font-bold">"¡La inocuidad empieza conmigo! Un compromiso de todos, todos los días."</p>
+            </div>
+
+            <!-- Ajuste de Selecciones -->
+            <div class="space-y-4 text-left max-w-xl mx-auto">
+                <div>
+                    <label class="block text-sm font-black text-green-300 uppercase tracking-wider mb-2">Cantidad de Selecciones (Equipos):</label>
+                    <select id="cant-equipos" onchange="generarCamposEquipos()" class="w-full p-3 rounded-xl bg-slate-950 border border-green-700 text-white font-bold outline-none focus:border-green-400">
+                        <option value="4">4 Selecciones</option>
+                        <option value="5">5 Selecciones</option>
+                        <option value="6" selected>6 Selecciones (Recomendado)</option>
+                        <option value="7">7 Selecciones</option>
+                        <option value="8">8 Selecciones</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-black text-green-300 uppercase tracking-wider mb-2">Asigna los Nombres de tus Selecciones:</label>
+                    <div id="contenedor-selecciones" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <!-- Campos de texto inyectados dinámicamente con JS -->
+                    </div>
+                </div>
+            </div>
+
+            <button onclick="comenzarMundial()" class="w-full max-w-lg mt-8 bg-gradient-to-r from-yellow-400 to-amber-500 hover:from-yellow-500 hover:to-amber-600 text-slate-950 font-black text-xl p-4 rounded-2xl shadow-xl transition-all transform active:scale-95 duration-150">
+                ¡DAR EL SAQUE INICIAL! ⚽🔥
+            </button>
+        </div>
+    </div>
+
+    <!-- PANTALLA 2: EL ESTADIO DE JUEGO (TABLERO) -->
+    <div id="pantalla-juego" class="hidden relative z-10 min-h-screen flex flex-col p-4 md:p-6">
+        
+        <!-- Marcador Gigante de Estadio -->
+        <header class="marcador-estadio text-center rounded-2xl p-4 mb-6 border-b-8 border-green-600 relative overflow-hidden">
+            <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-green-950/20 via-transparent to-transparent pointer-events-none"></div>
+            <div class="flex flex-col md:flex-row justify-between items-center gap-4 relative z-10">
+                <div class="text-left">
+                    <h2 class="text-xl md:text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 to-green-400 flex items-center gap-2">
+                        🏟️ EL MUNDIAL DE LA INOCUIDAD
+                    </h2>
+                    <p class="text-xs font-bold text-slate-400 italic">"¡La inocuidad empieza conmigo! Un compromiso de todos, todos los días."</p>
+                </div>
+                
+                <!-- Cronómetro / Contador de tiros de la copa -->
+                <div class="bg-slate-950/90 border border-slate-800 px-6 py-2 rounded-xl text-center">
+                    <p class="text-[10px] font-black tracking-widest text-slate-500 uppercase">Minutos de Juego / Tanda</p>
+                    <p class="text-lg font-black text-yellow-400" id="marcador-tiros">Jugadas: 0 / 10</p>
+                </div>
+            </div>
+        </header>
+
+        <!-- Grilla del Estadio: Clasificación (Izquierda) + Cancha de Trivia (Derecha) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start w-full">
+            
+            <!-- MARCADOR DE CLASIFICACIONES DE SELECCIONES -->
+            <div class="lg:col-span-3 bg-slate-900/90 border-2 border-green-800 rounded-3xl p-4 space-y-3 shadow-2xl">
+                <h3 class="text-center font-black text-sm text-yellow-400 border-b border-green-900 pb-2 uppercase tracking-widest">
+                    Tabla de Posiciones
+                </h3>
+                <div id="marcador-lista-selecciones" class="space-y-2">
+                    <!-- Selecciones y goles cargados dinámicamente con JS -->
+                </div>
+            </div>
+
+            <!-- CANCHA DE JUEGO: LOS 4 GRUPOS DE LA INVITACIÓN + INOCUIDAD HOGAR -->
+            <div class="lg:col-span-9 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                
+                <!-- GRUPO A: Cultura y Meta (Verde) -->
+                <div class="bg-emerald-950/35 border-2 border-emerald-500/30 rounded-2xl p-3 flex flex-col gap-3">
+                    <div class="bg-emerald-500 text-slate-950 text-center font-black text-xs py-3 px-2 rounded-xl uppercase tracking-wider min-h-[50px] flex items-center justify-center shadow-lg">
+                        🟢 Grupo A: Cultura Inocua
+                    </div>
+                    <div class="tarjeta-balon text-emerald-400 border border-emerald-500/20 bg-slate-950/80 hover:bg-emerald-500/10 text-center py-5 rounded-xl font-bold text-sm cursor-pointer" data-categoria="Grupo A: Cultura Inocua" onclick="abrirTiroLibre(this, 0)">🥗 Pregunta Nivel 1 (1 Gol)</div>
+                    <div class="tarjeta-balon text-emerald-400 border border-emerald-500/20 bg-slate-950/80 hover:bg-emerald-500/10 text-center py-5 rounded-xl font-bold text-sm cursor-pointer" data-categoria="Grupo A: Cultura Inocua" onclick="abrirTiroLibre(this, 1)">🥗 Pregunta Nivel 2 (1 Gol)</div>
+                    <div class="tarjeta-balon text-emerald-400 border border-emerald-500/20 bg-slate-950/80 hover:bg-emerald-500/10 text-center py-5 rounded-xl font-bold text-sm cursor-pointer" data-categoria="Grupo A: Cultura Inocua" onclick="abrirTiroLibre(this, 2)">🥗 Pregunta Nivel 3 (1 Gol)</div>
+                    <div class="tarjeta-balon text-emerald-400 border border-emerald-500/20 bg-slate-950/80 hover:bg-emerald-500/10 text-center py-5 rounded-xl font-bold text-sm cursor-pointer" data-categoria="Grupo A: Cultura Inocua" onclick="abrirTiroLibre(this, 3)">🥗 Pregunta Reto Especial (1 Gol)</div>
+                </div>
+
+                <!-- GRUPO B: Cuidamos al Cliente (Naranja) -->
+                <div class="bg-orange-950/35 border-2 border-orange-500/30 rounded-2xl p-3 flex flex-col gap-3">
+                    <div class="bg-orange-500 text-slate-950 text-center font-black text-xs py-3 px-2 rounded-xl uppercase tracking-wider min-h-[50px] flex items-center justify-center shadow-lg">
+                        🍊 Grupo B: Cuidamos al Cliente
+                    </div>
+                    <div class="tarjeta-balon text-orange-400 border border-orange-500/20 bg-slate-950/80 hover:bg-orange-500/10 text-center py-5 rounded-xl font-bold text-sm cursor-pointer" data-categoria="Grupo B: Cuidamos al Cliente" onclick="abrirTiroLibre(this, 4)">🤝 Pregunta Nivel 1 (1 Gol)</div>
+                    <div class="tarjeta-balon text-orange-400 border border-orange-500/20 bg-slate-950/80 hover:bg-orange-500/10 text-center py-5 rounded-xl font-bold text-sm cursor-pointer" data-categoria="Grupo B: Cuidamos al Cliente" onclick="abrirTiroLibre(this, 5)">🤝 Pregunta Nivel 2 (1 Gol)</div>
+                    <div class="tarjeta-balon text-orange-400 border border-orange-500/20 bg-slate-950/80 hover:bg-orange-500/10 text-center py-5 rounded-xl font-bold text-sm cursor-pointer" data-categoria="Grupo B: Cuidamos al Cliente" onclick="abrirTiroLibre(this, 6)">🤝 Pregunta Nivel 3 (1 Gol)</div>
+                    <div class="tarjeta-balon text-orange-400 border border-orange-500/20 bg-slate-950/80 hover:bg-orange-500/10 text-center py-5 rounded-xl font-bold text-sm cursor-pointer" data-categoria="Grupo B: Cuidamos al Cliente" onclick="abrirTiroLibre(this, 7)">🤝 Pregunta Reto Especial (1 Gol)</div>
+                </div>
+
+                <!-- GRUPO C: Inocuidad en el Hogar (Amarillo / Familia) -->
+                <div class="bg-yellow-950/20 border-2 border-yellow-500/30 rounded-2xl p-3 flex flex-col gap-3">
+                    <div class="bg-yellow-500 text-slate-950 text-center font-black text-xs py-3 px-2 rounded-xl uppercase tracking-wider min-h-[50px] flex items-center justify-center shadow-lg">
+                        🏡 Grupo C: Inocuidad en el Hogar
+                    </div>
+                    <div class="tarjeta-balon text-yellow-400 border border-yellow-500/20 bg-slate-950/80 hover:bg-yellow-500/10 text-center py-5 rounded-xl font-bold text-sm cursor-pointer" data-categoria="Grupo C: Inocuidad en el Hogar" onclick="abrirTiroLibre(this, 8)">🏡 Pregunta Nivel 1 (1 Gol)</div>
+                    <div class="tarjeta-balon text-yellow-400 border border-yellow-500/20 bg-slate-950/80 hover:bg-yellow-500/10 text-center py-5 rounded-xl font-bold text-sm cursor-pointer" data-categoria="Grupo C: Inocuidad en el Hogar" onclick="abrirTiroLibre(this, 9)">🏡 Pregunta Nivel 2 (1 Gol)</div>
+                    <div class="tarjeta-balon text-yellow-400 border border-yellow-500/20 bg-slate-950/80 hover:bg-yellow-500/10 text-center py-5 rounded-xl font-bold text-sm cursor-pointer" data-categoria="Grupo C: Inocuidad en el Hogar" onclick="abrirTiroLibre(this, 10)">🏡 Pregunta Nivel 3 (1 Gol)</div>
+                    <div class="tarjeta-balon text-yellow-400 border border-yellow-500/20 bg-slate-950/80 hover:bg-yellow-500/10 text-center py-5 rounded-xl font-bold text-sm cursor-pointer" data-categoria="Grupo C: Inocuidad en el Hogar" onclick="abrirTiroLibre(this, 11)">🏡 Pregunta Reto Especial (1 Gol)</div>
+                </div>
+
+                <!-- GRUPO D: El Ingrediente Clave (Azul) -->
+                <div class="bg-blue-950/35 border-2 border-blue-500/30 rounded-2xl p-3 flex flex-col gap-3">
+                    <div class="bg-blue-500 text-slate-950 text-center font-black text-xs py-3 px-2 rounded-xl uppercase tracking-wider min-h-[50px] flex items-center justify-center shadow-lg">
+                        💙 Grupo D: El Ingrediente Clave
+                    </div>
+                    <div class="tarjeta-balon text-blue-400 border border-blue-500/20 bg-slate-950/80 hover:bg-blue-500/10 text-center py-5 rounded-xl font-bold text-sm cursor-pointer" data-categoria="Grupo D: El Ingrediente Clave" onclick="abrirTiroLibre(this, 12)">✨ Pregunta Nivel 1 (1 Gol)</div>
+                    <div class="tarjeta-balon text-blue-400 border border-blue-500/20 bg-slate-950/80 hover:bg-blue-500/10 text-center py-5 rounded-xl font-bold text-sm cursor-pointer" data-categoria="Grupo D: El Ingrediente Clave" onclick="abrirTiroLibre(this, 13)">✨ Pregunta Nivel 2 (1 Gol)</div>
+                    <div class="tarjeta-balon text-blue-400 border border-blue-500/20 bg-slate-950/80 hover:bg-blue-500/10 text-center py-5 rounded-xl font-bold text-sm cursor-pointer" data-categoria="Grupo D: El Ingrediente Clave" onclick="abrirTiroLibre(this, 14)">✨ Pregunta Nivel 3 (1 Gol)</div>
+                    <div class="tarjeta-balon text-blue-400 border border-blue-500/20 bg-slate-950/80 hover:bg-blue-500/10 text-center py-5 rounded-xl font-bold text-sm cursor-pointer" data-categoria="Grupo D: El Ingrediente Clave" onclick="abrirTiroLibre(this, 15)">✨ Pregunta Reto Especial (1 Gol)</div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- PANTALLA 3: PODIO DE LA COPA DEL MUNDIAL -->
+    <div id="pantalla-podio" class="hidden relative z-10 min-h-screen flex flex-col justify-center items-center p-6 text-center">
+        <div class="bg-slate-900 border-4 border-yellow-500 rounded-3xl p-8 max-w-2xl w-full shadow-2xl relative overflow-hidden">
+            
+            <div class="flex justify-center mb-4">
+                <svg class="w-32 h-32 text-yellow-400 animate-pulse" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M18 2H6v2c0 2.21 1.79 4 4 4h4c2.21 0 4-1.79 4-4V2zM4 9c0 1.66 1.34 3 3 3h1.03c.56 1.13 1.48 2.05 2.61 2.61V18H9c-1.1 0-2 .9-2 2v2h10v-2c0-1.1-.9-2-2-2h-1.64v-3.39c1.13-.56 2.05-1.48 2.61-2.61H17c1.66 0 3-1.34 3-3V7H4v2z"/>
+                </svg>
+            </div>
+
+            <h2 class="text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 to-amber-500 mb-1">
+                🏆 ¡CAMPEONES DEL MUNDIAL! 🏆
+            </h2>
+            <p class="text-green-400 font-bold mb-6 uppercase tracking-widest">Compromiso Total con la Inocuidad</p>
+            
+            <div id="podio-lista" class="space-y-4 mb-8">
+                <!-- Se inyecta con JS -->
+            </div>
+
+            <button onclick="reiniciarMundial()" class="bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-slate-950 font-black px-10 py-4 rounded-xl transition-all transform active:scale-95 text-lg shadow-xl">
+                Jugar Otro Campeonato 🔄
+            </button>
+        </div>
+    </div>
+
+    <!-- MODAL TIRO LIBRE (LA PREGUNTA) -->
+    <div id="modal-tiro-libre" class="fixed inset-0 bg-slate-950/98 z-40 hidden flex items-center justify-center p-4">
+        <div class="bg-white text-slate-900 rounded-3xl p-6 md:p-8 w-full max-w-4xl shadow-2xl flex flex-col border-t-8 border-green-600 relative">
+            
+            <div class="flex justify-between items-center border-b border-slate-200 pb-3 mb-4">
+                <span id="m-categoria" class="text-xs font-black uppercase tracking-wider text-green-700 bg-green-100 px-3 py-1.5 rounded-lg">Cultura Inocua</span>
+                <span id="m-goles" class="bg-yellow-400 text-slate-950 text-xs font-black px-4 py-1.5 rounded-full uppercase tracking-widest">⚽ Vale 1 Gol</span>
+            </div>
+
+            <!-- Arco de fútbol: La Pregunta -->
+            <div class="flex-grow space-y-6">
+                <div class="text-center text-[10px] uppercase tracking-widest font-black text-slate-400">🥅 PREGUNTA DIRECTA A LOS EQUIPOS:</div>
+                <h3 id="m-pregunta" class="text-xl md:text-3xl font-black text-slate-800 leading-tight text-center">
+                    ¿Pregunta?
+                </h3>
+                
+                <!-- Balón adentro (Respuesta revelada) -->
+                <div id="m-respuesta-caja" class="hidden bg-green-50 border-l-8 border-green-600 p-5 rounded-r-2xl">
+                    <p class="text-xs font-black uppercase text-green-700 mb-1">⚽ ¡RESPUESTA OFICIAL DE CALIDAD!:</p>
+                    <p id="m-respuesta-texto" class="text-lg font-bold text-slate-800"></p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 my-6">
+                <button onclick="revelarGol()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-black py-4 px-6 rounded-xl transition-all text-base shadow-md">
+                    👁️ Revelar Respuesta Correcta
+                </button>
+                <button onclick="cerrarTiroLibre()" class="bg-slate-800 hover:bg-slate-900 text-white font-black py-4 px-6 rounded-xl transition-all text-base shadow-md">
+                    📋 Guardar y Volver al Estadio
+                </button>
+            </div>
+
+            <!-- PLANILLA DEL ÁRBITRO: ASIGNACIÓN DE GOLES / TARJETAS -->
+            <div class="border-t border-slate-200 pt-5">
+                <h4 class="text-xs font-black text-slate-400 uppercase tracking-wider text-center mb-4">
+                    📢 PLANILLA DEL ÁRBITRO (REGISTRO DE LA JUGADA):
+                </h4>
+                <div id="planilla-arbitro" class="grid grid-cols-2 md:grid-cols-3 gap-3">
+                    <!-- Botones rápidos de Goles y Tarjetas por selección -->
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- MODAL ESPECIAL: ÁRBITROS DE TARJETAS (AMARILLA Y ROJA) -->
+    <div id="modal-arbitro" class="fixed inset-0 bg-slate-950/95 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border-4 rounded-3xl p-6 md:p-8 w-full max-w-lg text-center shadow-2xl modal-arbitro-anim relative overflow-hidden" id="modal-arbitro-borde">
+            
+            <!-- Contenedor del Árbitro SVG (Cambiante) -->
+            <div class="flex justify-center mb-6" id="arbitro-svg-container">
+                <!-- Se inyecta SVG mediante JS -->
+            </div>
+
+            <!-- Mensaje Dramático del Arbitraje -->
+            <h3 id="arbitro-titulo" class="text-3xl font-black mb-3">¡TARJETA AMARILLA!</h3>
+            <p id="arbitro-mensaje" class="text-lg font-bold text-slate-300 mb-6">El equipo cometió una falta.</p>
+
+            <button onclick="cerrarModalArbitro()" class="bg-white text-slate-950 font-black px-8 py-3 rounded-xl transition-all transform active:scale-95 shadow-lg w-full text-lg">
+                Entendido, continuar 🟢
+            </button>
+        </div>
+    </div>
+
+    <!-- SCRIPTS DE JUEGO -->
+    <script>
+        // BANCO DE PREGUNTAS (Adaptado para incluir Inocuidad en el Hogar en el Grupo C)
+        const bancoPreguntas = [
+            // Pilar A: Cultura y Meta (0-3)
+            {
+                p: "¿Qué significa que la inocuidad es 'un compromiso de todos, todos los días' en Provencesa?",
+                r: "Significa que la inocuidad no es solo de Calidad; es el esfuerzo coordinado de planta, silos, administración y compras en cada una de sus tareas."
+            },
+            {
+                p: "Si notas una fuga de grano, humedad o una anomalía física en planta, ¿cómo aplicamos nuestra Cultura?",
+                r: "Reportando de inmediato a Mantenimiento o Calidad. No ignores ningún detalle, la inocuidad empieza contigo."
+            },
+            {
+                p: "¿Por qué las auditorías de calidad involucran también las oficinas de compras y logística, y no solo la planta?",
+                r: "Porque la calidad se planifica desde la compra. Proveedores calificados y transporte certificado garantizan materia prima segura de origen."
+            },
+            {
+                p: "¿Cuál es la diferencia fundamental entre un producto de calidad y un producto inocuo?",
+                r: "Calidad es cumplir con características comerciales (como color o grano entero); Inocuidad es la garantía absoluta de que no causará daño a la salud de quien lo consuma."
+            },
+
+            // Pilar B: Cuidamos al Cliente (4-7)
+            {
+                p: "¿Por qué decimos que 'cuidamos con orgullo a quienes nos eligen' en Provencesa?",
+                r: "Porque las familias y clientes confían su salud en nosotros. Un grano contaminado destruiría esa reputación de marca."
+            },
+            {
+                p: "Un fragmento de metal de un tornillo de silo o plástico duro dentro del lote, ¿qué tipo de peligro representa y por qué?",
+                r: "Peligro Físico. Puede causar asfixia, lesiones bucales o estomacales severas al consumidor."
+            },
+            {
+                p: "¿Qué es un alérgeno y por qué representa una amenaza crítica que debemos segregrar rigurosamente?",
+                r: "Es un componente alimentario capaz de desencadenar reacciones alérgicas graves (o mortales) en personas sensibles."
+            },
+            {
+                p: "Si se detecta una desviación que pone en riesgo la salud de un lote ya despachado, ¿cómo se llama el plan de acción de emergencia?",
+                r: "Procedimiento de Retiro de Producto o 'Recall'."
+            },
+
+            // Pilar C: Inocuidad en el Hogar (8-11)
+            {
+                p: "¿Por qué NO se debe lavar el pollo crudo en el lavaplatos antes de cocinarlo?",
+                r: "Porque salpica agua con bacterias (como Salmonella) sobre el grifo, mesones, utensilios y otros alimentos, causando contaminación cruzada bacteriana grave."
+            },
+            {
+                p: "¿Cuál es el peligro de descongelar carnes o alimentos directamente sobre el mesón de la cocina a temperatura ambiente?",
+                r: "Favorece la multiplicación extremadamente rápida de bacterias. Debe hacerse de forma segura dentro de la nevera, en el microondas o bajo chorro de agua fría."
+            },
+            {
+                p: "¿Cuál es el tiempo máximo que puede durar la comida cocinada a temperatura ambiente antes de guardarse en la nevera?",
+                r: "Máximo 2 horas. Si la temperatura ambiental supera los 32°C, el tiempo máximo es de solo 1 hora para evitar toxinas bacterianas."
+            },
+            {
+                p: "¿Cuál es el orden higiénico correcto de arriba hacia abajo para almacenar alimentos en la nevera del hogar?",
+                r: "Arriba: Alimentos listos para consumir o cocinados. Medio: Lácteos y embutidos. Abajo: Carnes crudas en recipientes cerrados (para evitar goteo sobre otros alimentos)."
+            },
+
+            // Pilar D: El Ingrediente que no Puede Faltar (12-15)
+            {
+                p: "¿Cuál es la gran diferencia operativa entre 'Limpiar' y 'Desinfectar'?",
+                r: "Limpiar es quitar la suciedad y grasa visible; desinfectar elimina o reduce los microorganismos invisibles mediante desinfectantes químicos aprobados."
+            },
+            {
+                p: "En almacenamiento, ¿por qué el control de plagas (roedores/insectos) es catalogado como un ingrediente que nunca puede faltar?",
+                r: "Porque las plagas son transmisoras directas de bacterias mortales como Salmonella y destruyen físicamente las materias primas."
+            },
+            {
+                p: "¿Qué es la contaminación cruzada y dé un ejemplo de cómo se produce en un comedor o almacén?",
+                r: "Es el paso de contaminantes (químicos, físicos o biológicos) de un área sucia a una limpia. Ejemplo: Cortar pan con un cuchillo sucio de carne cruda."
+            },
+            {
+                p: "¿De qué manera el exceso de humedad activa un peligro biológico microscópico en los granos y cómo lo prevenimos?",
+                r: "La humedad propicia el crecimiento de hongos productores de micotoxinas dañinas. Lo prevenimos vigilando el control térmico de los silos y la humedad de entrada del grano."
+            }
+        ];
+
+        let selecciones = [];
+        let tirosJugados = 0;
+        const limiteTiros = 10;
+        let tarjetaActiva = null;
+        let equiposMultadosEnEstaPregunta = []; // Equipos que fallaron en la ronda actual
+
+        // Contexto de sonido interactivo Web Audio API (Inicializado tras interacción del usuario)
+        let audioCtx = null;
+
+        function playSound(tipo) {
+            try {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                if (tipo === 'pitar') {
+                    // Silbato del árbitro (Tono doble agudo)
+                    const osc2 = audioCtx.createOscillator();
+                    const gain2 = audioCtx.createGain();
+                    osc2.connect(gain2);
+                    gain2.connect(audioCtx.destination);
+
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(2000, audioCtx.currentTime);
+                    osc2.type = 'sine';
+                    osc2.frequency.setValueAtTime(2050, audioCtx.currentTime);
+
+                    const lfo = audioCtx.createOscillator();
+                    const lfoGain = audioCtx.createGain();
+                    lfo.frequency.value = 35; 
+                    lfoGain.gain.value = 60; 
+                    lfo.connect(lfoGain);
+                    lfoGain.connect(osc.frequency);
+                    lfoGain.connect(osc2.frequency);
+
+                    gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.35);
+                    gain2.gain.setValueAtTime(0.12, audioCtx.currentTime);
+                    gain2.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.35);
+
+                    lfo.start();
+                    osc.start();
+                    osc2.start();
+                    lfo.stop(audioCtx.currentTime + 0.35);
+                    osc.stop(audioCtx.currentTime + 0.35);
+                    osc2.stop(audioCtx.currentTime + 0.35);
+
+                } else if (tipo === 'gol') {
+                    // Sonido de GOL alegre / Fanfarria
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(140, audioCtx.currentTime);
+                    osc.frequency.linearRampToValueAtTime(220, audioCtx.currentTime + 0.2);
+                    osc.frequency.linearRampToValueAtTime(330, audioCtx.currentTime + 0.5);
+                    
+                    gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.8);
+                    
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.8);
+
+                    // Simulación de ovación de tribuna
+                    const bufferSize = audioCtx.sampleRate * 1.2;
+                    const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+                    const data = buffer.getChannelData(0);
+                    for (let i = 0; i < bufferSize; i++) {
+                        data[i] = Math.random() * 2 - 1;
+                    }
+                    const noise = audioCtx.createBufferSource();
+                    noise.buffer = buffer;
+                    const filter = audioCtx.createBiquadFilter();
+                    filter.type = 'bandpass';
+                    filter.frequency.value = 1000;
+                    filter.Q.value = 1;
+
+                    const noiseGain = audioCtx.createGain();
+                    noiseGain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                    noiseGain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 1.0);
+
+                    noise.connect(filter);
+                    filter.connect(noiseGain);
+                    noiseGain.connect(audioCtx.destination);
+                    noise.start();
+                    noise.stop(audioCtx.currentTime + 1.0);
+
+                } else if (tipo === 'tarjeta') {
+                    // Silbato dramático de falta o amonestación
+                    osc.type = 'square';
+                    osc.frequency.setValueAtTime(800, audioCtx.currentTime);
+                    osc.frequency.linearRampToValueAtTime(600, audioCtx.currentTime + 0.45);
+                    gain.gain.setValueAtTime(0.18, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.45);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.45);
+                } else if (tipo === 'expulsado') {
+                    // Sonido dramático descendente para expulsión
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(350, audioCtx.currentTime);
+                    osc.frequency.linearRampToValueAtTime(90, audioCtx.currentTime + 0.85);
+                    gain.gain.setValueAtTime(0.25, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.85);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.85);
+                }
+            } catch (err) {
+                console.log("AudioContext requiere interacción inicial para activarse.");
+            }
+        }
+
+        // Genera dinámicamente los campos de texto para las selecciones
+        function generarCamposEquipos() {
+            const cant = parseInt(document.getElementById('cant-equipos').value);
+            const cont = document.getElementById('contenedor-selecciones');
+            cont.innerHTML = '';
+
+            const sugerenciasPaises = ["Silos de Oro 🌾", "Administración Real 📈", "Laboratorio Élite 🧪", "Atlético Compras 🛒", "Logística Express 🚚", "Mantenimiento FC ⚙️", "Sistemas Inocuos 💻", "Finanzas Seguras 💰"];
+
+            for (let i = 1; i <= cant; i++) {
+                const sug = sugerenciasPaises[i - 1] || `Selección ${i}`;
+                const div = document.createElement('div');
+                div.className = 'space-y-1';
+                div.innerHTML = `
+                    <input type="text" id="sel-nombre-${i}" value="${sug}" placeholder="Selección ${i}" class="w-full p-2.5 rounded-lg bg-slate-950 border border-green-700 text-sm font-bold outline-none focus:border-green-400">
+                `;
+                cont.appendChild(div);
+            }
+        }
+
+        // Inicia el juego y oculta la configuración
+        function comenzarMundial() {
+            playSound('pitar');
+            const cant = parseInt(document.getElementById('cant-equipos').value);
+            selecciones = [];
+
+            for (let i = 1; i <= cant; i++) {
+                const nombre = document.getElementById(`sel-nombre-${i}`).value.trim() || `Selección ${i}`;
+                selecciones.push({ 
+                    id: i, 
+                    nombre: nombre, 
+                    goles: 0, 
+                    faltas: 0, 
+                    expulsado: false 
+                });
+            }
+
+            document.getElementById('pantalla-config').classList.add('hidden');
+            document.getElementById('pantalla-juego').classList.remove('hidden');
+
+            renderizarTablaClasificacion();
+            actualizarMarcadorTiros();
+        }
+
+        // Renderiza el tablero lateral de posiciones con las tarjetas visuales
+        function renderizarTablaClasificacion() {
+            const lista = document.getElementById('marcador-lista-selecciones');
+            lista.innerHTML = '';
+
+            // Clasificación ordenada por goles de mayor a menor, los expulsados van abajo
+            const clasificados = [...selecciones].sort((a, b) => {
+                if (a.expulsado && !b.expulsado) return 1;
+                if (!a.expulsado && b.expulsado) return -1;
+                return b.goles - a.goles;
+            });
+
+            clasificados.forEach(sel => {
+                const div = document.createElement('div');
+                
+                // Determinar el indicador visual de tarjetas
+                let tarjetaUI = '';
+                if (sel.expulsado) {
+                    tarjetaUI = '<span class="tarjeta-roja-badge">🟥 ROJA (EXPULSADO)</span>';
+                } else if (sel.faltas === 1) {
+                    tarjetaUI = '<span class="tarjeta-amarilla-badge">🟨 Amarilla</span>';
+                } else if (sel.faltas === 2) {
+                    tarjetaUI = '<span class="tarjeta-amarilla-badge">🟨🟨 2 Amarillas</span>';
+                }
+
+                div.className = `border rounded-xl p-3 flex flex-col gap-1 shadow-inner transition-all duration-300 ${
+                    sel.expulsado 
+                    ? 'bg-slate-950/60 border-red-900/40 opacity-50' 
+                    : 'bg-slate-950/80 border-green-900'
+                }`;
+                div.id = `sel-item-${sel.id}`;
+                
+                div.innerHTML = `
+                    <div class="flex justify-between items-center">
+                        <span class="font-extrabold text-slate-200 text-sm truncate max-w-[150px] ${sel.expulsado ? 'line-through text-slate-500' : ''}">${sel.nombre}</span>
+                        <span class="font-black text-green-400 text-base" id="goles-val-${sel.id}">${sel.goles} ${sel.goles === 1 ? 'Gol' : 'Goles'}</span>
+                    </div>
+                    <div class="flex justify-end text-xs mt-1">
+                        ${tarjetaUI}
+                    </div>
+                `;
+                lista.appendChild(div);
+            });
+        }
+
+        function actualizarMarcadorTiros() {
+            document.getElementById('marcador-tiros').innerText = `Jugadas: ${tirosJugados} / ${limiteTiros}`;
+        }
+
+        // Abre el modal para responder la pregunta
+        function abrirTiroLibre(tarjeta, indexPregunta) {
+            if (tarjeta.classList.contains('bg-slate-800')) return; 
+            playSound('pitar');
+
+            tarjetaActiva = tarjeta;
+            equiposMultadosEnEstaPregunta = []; // Reiniciamos los suspendidos temporales de la ronda
+            const categoria = tarjeta.getAttribute('data-categoria');
+
+            document.getElementById('m-categoria').innerText = categoria;
+            document.getElementById('m-goles').innerText = `⚽ Vale 1 Gol`;
+            
+            const pObj = bancoPreguntas[indexPregunta];
+            document.getElementById('m-pregunta').innerText = pObj.p;
+            document.getElementById('m-respuesta-texto').innerText = pObj.r;
+            document.getElementById('m-respuesta-caja').classList.add('hidden');
+
+            renderizarPlanillaArbitro();
+
+            document.getElementById('modal-tiro-libre').classList.remove('hidden');
+        }
+
+        // Renderiza el panel de votación rápida del árbitro en el modal
+        function renderizarPlanillaArbitro() {
+            const planilla = document.getElementById('planilla-arbitro');
+            planilla.innerHTML = '';
+
+            selecciones.forEach(sel => {
+                const div = document.createElement('div');
+                div.className = `p-2.5 rounded-xl text-center flex flex-col justify-between shadow border transition-all ${
+                    sel.expulsado 
+                    ? 'bg-rose-950/20 border-rose-900/40 opacity-40' 
+                    : 'bg-slate-100 border-slate-300'
+                }`;
+
+                let accionesArbitro = '';
+                
+                if (sel.expulsado) {
+                    accionesArbitro = `<span class="text-xs font-black text-red-600 uppercase tracking-widest py-2">🟥 EXPULSADO</span>`;
+                } else {
+                    const estaMultado = equiposMultadosEnEstaPregunta.includes(sel.id);
+                    
+                    accionesArbitro = `
+                        <div class="flex gap-1.5 mt-2">
+                            <button 
+                                onclick="registrarGolSeleccion(${sel.id})" 
+                                ${estaMultado ? 'disabled' : ''} 
+                                class="flex-1 text-slate-950 font-black text-xs py-2 rounded-lg shadow transition-all ${
+                                    estaMultado 
+                                    ? 'bg-slate-300 text-slate-500 cursor-not-allowed opacity-50' 
+                                    : 'bg-green-500 hover:bg-green-600'
+                                }"
+                            >
+                                ⚽ GOL!
+                            </button>
+                            <button 
+                                onclick="registrarFaltaSeleccion(${sel.id})" 
+                                ${estaMultado ? 'disabled' : ''} 
+                                class="flex-1 text-slate-950 font-black text-xs py-2 rounded-lg shadow transition-all ${
+                                    estaMultado 
+                                    ? 'bg-slate-300 text-slate-500 cursor-not-allowed opacity-50' 
+                                    : 'bg-yellow-400 hover:bg-yellow-500'
+                                }"
+                            >
+                                🟨 Falta
+                            </button>
+                        </div>
+                    `;
+                }
+
+                div.innerHTML = `
+                    <p class="text-xs font-extrabold text-slate-800 truncate ${sel.expulsado ? 'line-through text-slate-500' : ''}">${sel.nombre}</p>
+                    ${accionesArbitro}
+                `;
+                planilla.appendChild(div);
+            });
+        }
+
+        function registrarGolSeleccion(selId) {
+            const index = selecciones.findIndex(sel => sel.id === selId);
+            if (index !== -1 && !selecciones[index].expulsado) {
+                selecciones[index].goles += 1;
+                
+                playSound('gol');
+                
+                // Efecto visual temporal de golazo en marcador lateral
+                document.querySelectorAll('[id^="sel-item-"]').forEach(el => el.classList.remove('border-green-400', 'bg-green-950/20'));
+                renderizarTablaClasificacion();
+                
+                const activo = document.getElementById(`sel-item-${selId}`);
+                if (activo) {
+                    activo.classList.add('border-green-400', 'bg-green-950/20');
+                }
+                
+                cerrarTiroLibre();
+            }
+        }
+
+        // Registra la falta táctica y detona la pantalla del árbitro correspondiente
+        function registrarFaltaSeleccion(selId) {
+            const index = selecciones.findIndex(sel => sel.id === selId);
+            if (index !== -1 && !selecciones[index].expulsado) {
+                selecciones[index].faltas += 1;
+                
+                // Suspender temporalmente al equipo para la pregunta actual
+                if (!equiposMultadosEnEstaPregunta.includes(selId)) {
+                    equiposMultadosEnEstaPregunta.push(selId);
+                }
+
+                const totalFaltas = selecciones[index].faltas;
+                const equipoNombre = selecciones[index].nombre;
+
+                if (totalFaltas >= 3) {
+                    selecciones[index].expulsado = true;
+                    dispararModalArbitro('roja', equipoNombre);
+                } else {
+                    dispararModalArbitro('amarilla', equipoNombre);
+                }
+
+                renderizarTablaClasificacion();
+                renderizarPlanillaArbitro(); // Actualiza el estado de los botones del modal
+            }
+        }
+
+        // Inyecta dinámicamente los SVGs de árbitros y dispara el modal
+        function dispararModalArbitro(tipo, nombreEquipo) {
+            const container = document.getElementById('arbitro-svg-container');
+            const titulo = document.getElementById('arbitro-titulo');
+            const mensaje = document.getElementById('arbitro-mensaje');
+            const borde = document.getElementById('modal-arbitro-borde');
+
+            if (tipo === 'amarilla') {
+                playSound('tarjeta');
+                borde.className = "bg-slate-900 border-4 border-yellow-500 rounded-3xl p-6 md:p-8 w-full max-w-lg text-center shadow-2xl modal-arbitro-anim relative overflow-hidden";
+                titulo.className = "text-3xl font-black mb-3 text-yellow-400";
+                titulo.innerText = "¡TARJETA AMARILLA! 🟨";
+                mensaje.innerText = `Falta táctica de "${nombreEquipo}". Queda suspendido para responder en esta ronda. ¡Se mantiene el rebote!`;
+                
+                // SVG Árbitro Masculino con Tarjeta Amarilla
+                container.innerHTML = `
+                    <svg class="w-48 h-48" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Silbato -->
+                        <path d="M75 110 L90 100 L95 108 L80 118 Z" fill="#64748b" />
+                        <!-- Cabeza y cabello -->
+                        <circle cx="100" cy="55" r="25" fill="#fbcfe8" />
+                        <path d="M75 50 C75 35, 125 35, 125 50 Z" fill="#1e293b" />
+                        <!-- Uniforme Árbitro Clásico -->
+                        <path d="M60 120 L140 120 L130 80 L70 80 Z" fill="#0f172a" />
+                        <path d="M80 80 L88 120 M100 80 L100 120 M120 80 L112 120" stroke="#ffffff" stroke-width="6" />
+                        <!-- Brazo arriba con Tarjeta Amarilla -->
+                        <path d="M130 80 L160 30 L170 35 L140 90 Z" fill="#fbcfe8" />
+                        <rect x="155" y="5" width="30" height="40" rx="4" fill="#eab308" stroke="#ffffff" stroke-width="2" />
+                        <!-- Silbato colgando -->
+                        <circle cx="100" cy="115" r="8" fill="#e2e8f0" />
+                        <path d="M100 80 L100 107" stroke="#e2e8f0" stroke-width="2" />
+                    </svg>
+                `;
+            } else {
+                playSound('expulsado');
+                borde.className = "bg-slate-900 border-4 border-red-500 rounded-3xl p-6 md:p-8 w-full max-w-lg text-center shadow-2xl modal-arbitro-anim relative overflow-hidden";
+                titulo.className = "text-3xl font-black mb-3 text-red-500";
+                titulo.innerText = "¡EXPULSADO DEL MUNDIAL! 🟥";
+                mensaje.innerText = `¡3 Faltas! La Árbitra saca la Tarjeta Roja Directa. "${nombreEquipo}" queda descalificado del campeonato.`;
+
+                // SVG Árbitra Femenina Profesional con Tarjeta Roja
+                container.innerHTML = `
+                    <svg class="w-48 h-48" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Pelo / Cola de Caballo (Estilo femenino destacado) -->
+                        <path d="M85 30 C70 30, 60 45, 62 60 C64 75, 75 85, 80 85 C75 95, 60 105, 55 120" stroke="#f59e0b" stroke-width="12" stroke-linecap="round" />
+                        <!-- Cabeza con pestañas estilizadas -->
+                        <circle cx="105" cy="55" r="24" fill="#fed7aa" />
+                        <path d="M115 50 Q120 48 122 52" stroke="#000" stroke-width="2.5" stroke-linecap="round" /> <!-- Pestañas -->
+                        <path d="M81 50 C81 35, 129 35, 129 50 Z" fill="#451a03" /> <!-- Cabello frontal -->
+                        <!-- Uniforme deportivo de mujer (Rosado neón / Negro) -->
+                        <path d="M68 120 L142 120 L132 79 L78 79 Z" fill="#1e1b4b" />
+                        <path d="M78 79 L105 120 L132 79" fill="#f43f5e" /> <!-- Cuello en V neón -->
+                        <!-- Brazo extendido arriba sosteniendo Tarjeta Roja -->
+                        <path d="M132 85 L165 32 L175 38 L142 95 Z" fill="#fed7aa" />
+                        <rect x="160" y="5" width="30" height="40" rx="4" fill="#ef4444" stroke="#ffffff" stroke-width="2" />
+                        <!-- Silbato plateado -->
+                        <path d="M96 100 L108 100 L104 110 Z" fill="#94a3b8" />
+                    </svg>
+                `;
+            }
+
+            document.getElementById('modal-arbitro').classList.remove('hidden');
+        }
+
+        function cerrarModalArbitro() {
+            document.getElementById('modal-arbitro').classList.add('hidden');
+        }
+
+        function revelarGol() {
+            playSound('pitar');
+            document.getElementById('m-respuesta-caja').classList.remove('hidden');
+        }
+
+        function cerrarTiroLibre() {
+            document.getElementById('modal-tiro-libre').classList.add('hidden');
+
+            if (tarjetaActiva) {
+                tarjetaActiva.className = "tarjeta-balon text-center py-5 rounded-xl font-bold text-sm bg-slate-800 text-slate-500 border-slate-700 cursor-not-allowed shadow-inner";
+                tarjetaActiva.innerHTML = "🥅 JUGADO";
+                tarjetaActiva.onclick = null;
+
+                tirosJugados++;
+                actualizarMarcadorTiros();
+
+                if (tirosJugados >= limiteTiros) {
+                    finalizarCampeonato();
+                }
+            }
+        }
+
+        // Finalizar y armar podio de la Copa del Mundial
+        function finalizarCampeonato() {
+            document.getElementById('pantalla-juego').classList.add('hidden');
+            document.getElementById('pantalla-podio').classList.remove('hidden');
+
+            // Ordenamos: Los no expulsados primero por goles; los expulsados van al fondo
+            const clasificacion = [...selecciones].sort((a, b) => {
+                if (a.expulsado && !b.expulsado) return 1;
+                if (!a.expulsado && b.expulsado) return -1;
+                return b.goles - a.goles;
+            });
+
+            const listaPodio = document.getElementById('podio-lista');
+            listaPodio.innerHTML = '';
+
+            clasificacion.forEach((sel, idx) => {
+                const div = document.createElement('div');
+                let decoracion = '';
+                
+                if (idx === 0 && !sel.expulsado && sel.goles > 0) {
+                    decoracion = 'bg-yellow-400/20 border-2 border-yellow-400 text-yellow-300';
+                    iniciarCelebracionConfetti(); 
+                } else if (idx === 1 && !sel.expulsado) {
+                    decoracion = 'bg-slate-300/20 border border-slate-400 text-slate-300';
+                } else if (idx === 2 && !sel.expulsado) {
+                    decoracion = 'bg-amber-800/20 border border-amber-800 text-amber-700';
+                } else {
+                    decoracion = 'bg-slate-950 border border-green-950 text-slate-400';
+                }
+
+                const textoExpulsado = sel.expulsado ? ' (🟥 EXPULSADO DEL TORNEO)' : '';
+
+                div.className = `${decoracion} rounded-2xl p-4 flex justify-between items-center font-black text-lg shadow-md`;
+                div.innerHTML = `
+                    <span>🏆 ${idx + 1}° - ${sel.nombre}${textoExpulsado}</span>
+                    <span>${sel.goles} ${sel.goles === 1 ? 'Gol' : 'Goles'}</span>
+                `;
+                listaPodio.appendChild(div);
+            });
+        }
+
+        function reiniciarMundial() {
+            playSound('pitar');
+            detenerCelebracionConfetti();
+            tirosJugados = 0;
+            
+            document.querySelectorAll('.tarjeta-balon').forEach((tar, index) => {
+                tar.className = "tarjeta-balon text-center py-5 rounded-xl font-bold text-sm cursor-pointer transition-all active:scale-95 duration-150";
+                
+                const cat = tar.getAttribute('data-categoria');
+                
+                // Restauramos textos de las jugadas con etiquetas amigables e inclusivas
+                const mod = index % 4;
+                let jugadaTxt = "🥗 Pregunta Nivel 1 (1 Gol)";
+                if (mod === 1) jugadaTxt = "🥗 Pregunta Nivel 2 (1 Gol)";
+                if (mod === 2) jugadaTxt = "🥗 Pregunta Nivel 3 (1 Gol)";
+                if (mod === 3) jugadaTxt = "🥗 Pregunta Reto Especial (1 Gol)";
+
+                if (cat === 'Grupo B: Cuidamos al Cliente') {
+                    jugadaTxt = jugadaTxt.replace("🥗", "🤝");
+                } else if (cat === 'Grupo C: Inocuidad en el Hogar') {
+                    jugadaTxt = jugadaTxt.replace("🥗", "🏡");
+                } else if (cat === 'Grupo D: El Ingrediente Clave') {
+                    jugadaTxt = jugadaTxt.replace("🥗", "✨");
+                }
+
+                tar.innerHTML = jugadaTxt;
+
+                if (cat === 'Grupo A: Cultura Inocua') {
+                    tar.classList.add('text-emerald-400', 'border', 'border-emerald-500/20', 'bg-slate-950/80', 'hover:bg-emerald-500/10');
+                } else if (cat === 'Grupo B: Cuidamos al Cliente') {
+                    tar.classList.add('text-orange-400', 'border', 'border-orange-500/20', 'bg-slate-950/80', 'hover:bg-orange-500/10');
+                } else if (cat === 'Grupo C: Inocuidad en el Hogar') {
+                    tar.classList.add('text-yellow-400', 'border', 'border-yellow-500/20', 'bg-slate-950/80', 'hover:bg-yellow-500/10');
+                } else if (cat === 'Grupo D: El Ingrediente Clave') {
+                    tar.classList.add('text-blue-400', 'border', 'border-blue-500/20', 'bg-slate-950/80', 'hover:bg-blue-500/10');
+                }
+                
+                tar.onclick = function() {
+                    abrirTiroLibre(this, index);
+                };
+            });
+
+            document.getElementById('pantalla-podio').classList.add('hidden');
+            document.getElementById('pantalla-config').classList.remove('hidden');
+        }
+
+        let idAnimConfetti = null;
+        function iniciarCelebracionConfetti() {
+            const canvas = document.getElementById('canvas-confetti');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const particles = [];
+            const colors = ['#22c55e', '#eab308', '#3b82f6', '#ef4444', '#ffffff'];
+
+            for (let i = 0; i < 150; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height - canvas.height,
+                    r: Math.random() * 5 + 4,
+                    d: Math.random() * 150,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    tilt: Math.random() * 10 - 5,
+                    tiltAngleIncremental: Math.random() * 0.07 + 0.02,
+                    tiltAngle: 0
+                });
+            }
+
+            function tick() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                particles.forEach((p, index) => {
+                    p.tiltAngle += p.tiltAngleIncremental;
+                    p.y += (Math.cos(p.d) + 3 + p.r / 2) / 2;
+                    p.tilt = Math.sin(p.tiltAngle - index / 3) * 15;
+
+                    if (p.y > canvas.height) {
+                        particles[index] = p;
+                        p.x = Math.random() * canvas.width;
+                        p.y = -20;
+                    }
+
+                    ctx.beginPath();
+                    ctx.lineWidth = p.r;
+                    ctx.strokeStyle = p.color;
+                    ctx.moveTo(p.x + p.tilt + p.r / 2, p.y);
+                    ctx.lineTo(p.x + p.tilt, p.y + p.tilt + p.r / 2);
+                    ctx.stroke();
+                });
+                idAnimConfetti = requestAnimationFrame(tick);
+            }
+            tick();
+        }
+
+        function detenerCelebracionConfetti() {
+            if (idAnimConfetti) {
+                cancelAnimationFrame(idAnimConfetti);
+                const canvas = document.getElementById('canvas-confetti');
+                const ctx = canvas.getContext('2d');
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }
+        }
+
+        // Generar primera carga sugerida
+        generarCamposEquipos();
+    </script>
+</body>
+</html>
